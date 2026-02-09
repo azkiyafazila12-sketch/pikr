@@ -1,0 +1,357 @@
+<!doctype html>
+<!--
+PIK-R Top One — Website Interaktif Satu Berkas
+Langkah Kerja:
+1) Rencanakan struktur, palet, dan animasi ringkas.
+2) Tulis markup semantik per bagian.
+3) Tambahkan gaya responsif dan tema biru–pink, sertakan state fokus.
+4) Implementasikan interaksi (scroll observer, validasi form, localStorage, ekspor CSV, konfeti).
+5) Uji aksesibilitas (tab order, kontras), performa, dan prefers-reduced-motion.
+6) Sisipkan komentar TODO untuk aset/logo dan tanggal acara.
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PIK-R Top One — Ruang Aman & Inspiratif Remaja</title>
+  <meta name="description" content="Website resmi PIK-R Top One: penyambutan, pengenalan pengurus, pendaftaran acara GenRe Go To School, dan ajakan gabung divisi." />
+  <meta property="og:title" content="PIK-R Top One" />
+  <meta property="og:description" content="Ruang Aman, Seru, dan Menginspirasi untuk Remaja Berencana." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%233B82F6'/><text x='50' y='62' font-size='54' text-anchor='middle' fill='white'>P</text></svg>">
+  <style>
+    :root{
+      --blue-500:#3B82F6; --blue-800:#1E40AF;
+      --pink-500:#EC4899; --pink-800:#BE185D;
+      --ink:#0F172A; --bg:#F8FAFC;
+      --card:#ffffff; --muted:#64748B;
+      --ring: 0 0 0 3px rgba(59,130,246,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; font-family:Inter,Segoe UI,Roboto,system-ui,sans-serif;
+      color:var(--ink); background:linear-gradient(180deg,#fff,var(--bg));
+    }
+    a{color:inherit}
+    img{max-width:100%; height:auto}
+    .container{max-width:1100px; margin:auto; padding:20px}
+    header{
+      position:sticky; top:0; z-index:50;
+      background:rgba(248,250,252,.8); backdrop-filter:saturate(1.2) blur(8px);
+      border-bottom:1px solid #e5e7eb;
+    }
+    nav{display:flex; align-items:center; gap:14px}
+    nav a{padding:10px 12px; border-radius:10px; text-decoration:none; font-weight:600}
+    nav a.active, nav a:hover{background:rgba(59,130,246,.1)}
+    .spacer{flex:1}
+    .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:12px 16px; border-radius:14px; border:0; cursor:pointer;
+      font-weight:700; text-decoration:none;
+      background:linear-gradient(135deg,var(--blue-500),var(--pink-500));
+      color:#fff; box-shadow:0 10px 30px rgba(59,130,246,.25);
+      transition:transform .2s, box-shadow .2s;
+    }
+    .btn.alt{
+      background:#fff; color:var(--ink);
+      box-shadow:0 10px 30px rgba(2,6,23,.12);
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn:focus-visible{outline:none; box-shadow:var(--ring)}
+    section{padding:64px 0}
+    .card{
+      background:var(--card); border-radius:var(--radius);
+      box-shadow:0 10px 30px rgba(2,6,23,.08);
+      padding:20px;
+    }
+    .hero{
+      min-height:80vh; display:grid; place-items:center;
+      background:
+        radial-gradient(60% 40% at 20% 10%, rgba(236,72,153,.25), transparent),
+        radial-gradient(60% 40% at 80% 0%, rgba(59,130,246,.25), transparent),
+        linear-gradient(135deg,#fff,var(--bg));
+    }
+    .hero-inner{display:grid; gap:24px; text-align:center}
+    .logo{
+      width:92px; height:92px; margin:auto;
+    }
+    .tagline{
+      font-size:clamp(26px,5vw,44px); font-weight:900;
+      letter-spacing:-.02em;
+    }
+    .typing{color:var(--blue-800)}
+    .sub{color:var(--muted); max-width:720px; margin:auto}
+    .cta{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+    .grid{display:grid; gap:16px}
+    .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .grid.cols-5{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+    .benefit{
+      transition:transform .2s;
+    }
+    .benefit:hover{transform:scale(1.03)}
+    .benefit svg{width:28px; height:28px}
+    .badge{display:inline-block; padding:4px 10px; border-radius:999px; background:rgba(59,130,246,.12); font-weight:700}
+    .fade{opacity:0; transform:translateY(16px)}
+    .show{opacity:1; transform:none; transition:.6s ease}
+    .profile{
+      text-align:center
+    }
+    .profile .avatar{
+      width:72px; height:72px; border-radius:50%;
+      background:linear-gradient(135deg,var(--blue-500),var(--pink-500));
+      display:grid; place-items:center; color:#fff; font-weight:900; margin:0 auto 8px;
+    }
+    form{display:grid; gap:12px}
+    label{font-weight:700}
+    input,textarea,select{
+      padding:12px 14px; border-radius:12px; border:1px solid #cbd5f5;
+      font-family:inherit
+    }
+    input:focus-visible,textarea:focus-visible{outline:none; box-shadow:var(--ring)}
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:8px; border-bottom:1px solid #e5e7eb; text-align:left}
+    .actions button{margin-right:6px}
+    .snackbar{
+      position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+      background:#0f172a; color:#fff; padding:12px 16px; border-radius:14px;
+      opacity:0; pointer-events:none; transition:.3s
+    }
+    .snackbar.show{opacity:1}
+    .carousel{overflow:hidden; position:relative}
+    .track{display:flex; gap:16px; transition:transform .4s}
+    .slide{min-width:260px}
+    footer{background:#020617; color:#e5e7eb}
+    footer a{color:#e5e7eb; text-decoration:none}
+    /* prefers-reduced-motion */
+    @media (prefers-reduced-motion:reduce){
+      *{animation:none!important; transition:none!important}
+      html{scroll-behavior:auto}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <nav aria-label="Navigasi utama">
+      <strong>PIK-R Top One</strong>
+      <div class="spacer"></div>
+      <a href="#tentang">Tentang</a>
+      <a href="#pengurus">Pengurus</a>
+      <a href="#acara">Acara</a>
+      <a href="#divisi">Divisi</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="container hero-inner fade">
+      <!-- TODO: Ganti logo SVG placeholder dengan logo resmi -->
+      <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Logo PIK-R Top One">
+        <rect width="100" height="100" rx="20" fill="#3B82F6"/>
+        <text x="50" y="62" font-size="48" text-anchor="middle" fill="#fff">TOP</text>
+      </svg>
+      <h1 class="tagline">
+        PIK-R Top One: <span class="typing" id="typing"></span>
+      </h1>
+      <p class="sub">
+        Yuk bareng-bareng tumbuh jadi remaja berencana yang cerdas, berani, dan peduli.
+      </p>
+      <div class="cta">
+        <a class="btn" href="#acara">Daftar Acara GenRe</a>
+        <a class="btn alt" href="#divisi">Gabung Divisi</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TENTANG -->
+  <section id="tentang">
+    <div class="container fade">
+      <h2>Tentang PIK-R Top One</h2>
+      <p>
+        <strong>PIK-R Top One</strong> adalah wadah remaja untuk belajar kesehatan reproduksi,
+        mengasah bakat, dan berkarya bareng teman sebaya—tanpa stigma, saling dukung!
+        Kami menjunjung <em>kesetaraan gender</em>, kolaborasi, dan lingkungan yang aman.
+      </p>
+      <div class="grid cols-3">
+        <div class="card benefit">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#EC4899"/></svg>
+          <h3>Ruang Aman</h3><p>Diskusi tanpa takut dihakimi.</p>
+        </div>
+        <div class="card benefit">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="#3B82F6"/></svg>
+          <h3>Skill Nyata</h3><p>Public speaking, konten, dan kepemimpinan.</p>
+        </div>
+        <div class="card benefit">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 22,22 2,22" fill="#BE185D"/></svg>
+          <h3>Karya & Aksi</h3><p>Berkarya dan berdampak di sekolah.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PENGURUS -->
+  <section id="pengurus">
+    <div class="container fade">
+      <h2>Pembina & Pengurus Baru</h2>
+      <div class="grid cols-3">
+        <div class="card profile">
+          <div class="avatar">BG</div>
+          <strong>Bu Gita</strong>
+          <div class="badge">Pembina</div>
+          <p>Supportif, inspiratif, dan selalu mendukung remaja berkembang.</p>
+        </div>
+      </div>
+      <h3>Pengurus PIK-R</h3>
+      <div class="grid cols-5">
+        <div class="card profile"><div class="avatar">A</div><strong>Arofah</strong><p>Ketua</p></div>
+        <div class="card profile"><div class="avatar">M</div><strong>Melati</strong><p>Wakil Ketua</p></div>
+        <div class="card profile"><div class="avatar">L</div><strong>Latifah</strong><p>Sekretaris 1</p></div>
+        <div class="card profile"><div class="avatar">A</div><strong>Ara</strong><p>Sekretaris 2</p></div>
+        <div class="card profile"><div class="avatar">A</div><strong>Azkiya</strong><p>Bendahara 1</p></div>
+        <div class="card profile"><div class="avatar">S</div><strong>Shaqeena</strong><p>Bendahara 2</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACARA -->
+  <section id="acara">
+    <div class="container fade">
+      <h2>GenRe Go To School</h2>
+      <p>
+        <strong>GenRe (Generasi Berencana) Cilegon</strong> bakal hadir di
+        <strong>SMPN 1 Cilegon</strong>! Daftar sekarang—biar kamu jadi yang pertama
+        dapat ilmu, games, dan hadiah seru!
+      </p>
+      <p><strong>Waktu:</strong> <em>Tanggal akan diumumkan</em></p>
+      <!-- TODO: Isi tanggal acara di JS agar countdown aktif -->
+      <div class="card">
+        <h3>Form Pendaftaran</h3>
+        <form id="formAcara">
+          <label>Nama Lengkap<input required name="nama"></label>
+          <label>Kelas<input required name="kelas"></label>
+          <label>Kontak (WA/Email)<input required name="kontak"></label>
+          <label>Motivasi (opsional)<textarea name="motivasi"></textarea></label>
+          <label><input type="checkbox" required> Saya setuju data disimpan lokal</label>
+          <button class="btn" type="submit">Kirim</button>
+        </form>
+        <h4>Peserta Terdaftar</h4>
+        <div class="actions">
+          <button class="btn alt" id="exportAcara">Ekspor CSV</button>
+        </div>
+        <table id="tabelAcara"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVISI -->
+  <section id="divisi">
+    <div class="container fade">
+      <h2>Gabung Divisi PIK-R</h2>
+      <p>Punya bakat ngomong, nulis, desain, atau suka bantu teman? Pilih divisi kamu dan gaskeun berkarya!</p>
+      <div class="grid cols-3">
+        <div class="card"><strong>KIE</strong><p>Konten edukasi & kampanye.</p></div>
+        <div class="card"><strong>Konselor Sebaya</strong><p>Dengar & dampingi teman.</p></div>
+        <div class="card"><strong>Kesenian + Majalah Digital</strong><p>Kreatif & publikasi.</p></div>
+        <div class="card"><strong>Sosmed</strong><p>Kelola IG/TikTok.</p></div>
+        <div class="card"><strong>Dokumentasi</strong><p>Foto & video kegiatan.</p></div>
+      </div>
+      <div class="card">
+        <form id="formDivisi">
+          <label>Nama<input required name="nama"></label>
+          <label>Kelas<input required name="kelas"></label>
+          <label>Kontak<input required name="kontak"></label>
+          <label>Divisi
+            <select name="divisi" multiple required>
+              <option>KIE</option>
+              <option>Konselor Sebaya</option>
+              <option>Kesenian + Majalah Digital</option>
+              <option>Sosmed</option>
+              <option>Dokumentasi</option>
+            </select>
+          </label>
+          <label>Alasan<textarea name="alasan"></textarea></label>
+          <button class="btn">Kirim Minat</button>
+        </form>
+        <button class="btn alt" id="exportDivisi">Ekspor CSV</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERI -->
+  <section>
+    <div class="container fade">
+      <h2>Highlight Kegiatan</h2>
+      <div class="carousel">
+        <div class="track" id="track">
+          <div class="card slide">Kegiatan 1</div>
+          <div class="card slide">Kegiatan 2</div>
+          <div class="card slide">Kegiatan 3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container fade">
+      <h2>FAQ & Kontak</h2>
+      <details><summary>Apakah ada biaya?</summary><p>Tidak ada.</p></details>
+      <details><summary>Siapa yang boleh gabung?</summary><p>Semua remaja berminat.</p></details>
+      <p>Kontak: IG/TikTok/Email/WA (placeholder)</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>&copy; PIK-R Top One</p>
+  </div>
+</footer>
+
+<div class="snackbar" id="snackbar">Berhasil disimpan!</div>
+
+<script>
+  // Typing effect
+  const words=["Ruang Aman, Seru, dan Menginspirasi!","Tempat Tumbuh Remaja Berencana"];
+  let i=0,j=0,del=false; const el=document.getElementById('typing');
+  setInterval(()=>{ if(!del && j<=words[i].length){el.textContent=words[i].slice(0,j++)}
+    else if(del && j>=0){el.textContent=words[i].slice(0,j--)}
+    else{del=!del; if(!del)i=(i+1)%words.length}},120);
+
+  // Intersection Observer
+  const obs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('show')));
+  document.querySelectorAll('.fade').forEach(el=>obs.observe(el));
+
+  // Snackbar
+  const snack=()=>{const s=document.getElementById('snackbar'); s.classList.add('show'); setTimeout(()=>s.classList.remove('show'),2000)}
+
+  // Form Acara
+  const fA=document.getElementById('formAcara'), tA=document.getElementById('tabelAcara');
+  const dataA=JSON.parse(localStorage.getItem('acara')||'[]');
+  const renderA=()=>{ tA.innerHTML='<tr><th>Nama</th><th>Kelas</th><th>Kontak</th></tr>'+dataA.map(r=>`<tr><td>${r.nama}</td><td>${r.kelas}</td><td>${r.kontak}</td></tr>`).join('')}
+  renderA();
+  fA.onsubmit=e=>{e.preventDefault(); const d=Object.fromEntries(new FormData(fA)); dataA.push(d); localStorage.setItem('acara',JSON.stringify(dataA)); renderA(); snack(); fA.reset()}
+
+  document.getElementById('exportAcara').onclick=()=>{
+    const csv='nama,kelas,kontak\n'+dataA.map(r=>`${r.nama},${r.kelas},${r.kontak}`).join('\n');
+    navigator.clipboard.writeText(csv); snack();
+  }
+
+  // Form Divisi
+  const fD=document.getElementById('formDivisi');
+  const dataD=JSON.parse(localStorage.getItem('divisi')||'[]');
+  fD.onsubmit=e=>{e.preventDefault(); const fd=new FormData(fD);
+    dataD.push({nama:fd.get('nama'),kelas:fd.get('kelas'),kontak:fd.get('kontak'),divisi:fd.getAll('divisi')});
+    localStorage.setItem('divisi',JSON.stringify(dataD)); snack(); fD.reset()}
+  document.getElementById('exportDivisi').onclick=()=>{
+    const csv='nama,kelas,kontak,divisi\n'+dataD.map(r=>`${r.nama},${r.kelas},${r.kontak},"${r.divisi.join('|')}"`).join('\n');
+    navigator.clipboard.writeText(csv); snack();
+  }
+</script>
+</body>
+</html>
